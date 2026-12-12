@@ -3,137 +3,71 @@ import { useState, type FormEvent } from "react";
 import "./App.css";
 
 function App() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState("");
 
-  const handleLogin = (e: FormEvent<HTMLFormElement>) => {
+  const handleShorten = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!email.trim() || !password.trim()) {
-      alert("Please enter your email and password.");
+    if (!url.trim()) {
+      setError("Please enter a URL.");
       return;
     }
 
-    alert("Login form submitted successfully!");
+    try {
+      const parsedUrl = new URL(url);
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        setError("Please enter a valid HTTP or HTTPS URL.");
+        return;
+      }
+
+      setError("");
+      alert("Valid URL! Ready to shorten.");
+    } catch {
+      setError("Please enter a valid URL.");
+    }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-left">
-          <div className="brand">
-            <div className="brand-icon">✦</div>
-            <span>NovaSpace</span>
-          </div>
+    <div className="url-container">
+      <div className="url-card">
+        <div className="brand">
+          <span className="brand-icon">✦</span>
+          <span>URL Shortener</span>
+        </div>
 
-          <div className="welcome-text">
-            <span className="welcome-label">WELCOME BACK</span>
-            <h1>Sign in to your account</h1>
-            <p>
-              Welcome back! Please enter your details
-              to access your account.
-            </p>
-          </div>
+        <h1>Make your links shorter.</h1>
 
-          <form onSubmit={handleLogin}>
-            <div className="input-group">
-              <label htmlFor="email">Email address</label>
-              <input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </div>
+        <p className="description">
+          Paste your long URL below and make it short,
+          simple and easy to share.
+        </p>
 
-            <div className="input-group">
-              <div className="password-label">
-                <label htmlFor="password">Password</label>
-                <a href="#forgot">Forgot password?</a>
-              </div>
+        <form onSubmit={handleShorten}>
+          <label htmlFor="url">Enter your URL</label>
 
-              <div className="password-wrapper">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
+          <input
+            id="url"
+            type="url"
+            placeholder="https://example.com/your-long-url"
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setError("");
+            }}
+          />
 
-                <button
-                  type="button"
-                  className="show-password"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  aria-pressed={showPassword}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
-              </div>
-            </div>
+          {error && <p className="error">{error}</p>}
 
-            <div className="remember-row">
-              <label>
-                <input type="checkbox" />
-                <span>Remember me</span>
-              </label>
-            </div>
-
-            <button type="submit" className="login-button">
-              Sign in
-              <span>→</span>
-            </button>
-          </form>
-
-          <div className="divider">
-            <span>OR CONTINUE WITH</span>
-          </div>
-
-          <button
-            type="button"
-            className="google-button"
-            onClick={() => alert("Google login is not connected yet.")}
-          >
-            <span className="google-icon">G</span>
-            Continue with Google
+          <button type="submit">
+            Shorten URL →
           </button>
+        </form>
 
-          <p className="signup-text">
-            Don't have an account? <a href="#signup">Sign up</a>
-          </p>
-        </div>
-
-        <div className="login-right">
-          <div className="overlay"></div>
-
-          <div className="right-content">
-            <div className="quote-icon">“</div>
-            <h2>Your journey<br />starts here.</h2>
-            <p>
-              Discover new possibilities, achieve your goals,
-              and make every moment count.
-            </p>
-
-            <div className="testimonial">
-              <div className="avatar">N</div>
-              <div>
-                <strong>NovaSpace Community</strong>
-                <span>Building better experiences together.</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="right-footer">
-            © 2026 NovaSpace. All rights reserved.
-          </div>
-        </div>
+        <p className="footer">
+          Simple. Fast. Easy to share.
+        </p>
       </div>
     </div>
   );
